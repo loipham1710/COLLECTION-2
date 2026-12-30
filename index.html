@@ -1,615 +1,121 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MY COLLECTION - LOI PHAM</title>
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --text: #111318;
-      --muted: #666c7a;
-      --border: #d9dde5;
-      --banner: #8f9297;
-      --accent: #111318;
-      --chip-bg: #f1f3f6;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-    }
+with open("index-v2.html", "r", encoding="utf-8") as f:
+    code = f.read()
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 24px auto 56px;
-      padding: 0 16px;
-    }
-
-    /* Banner */
-    .banner {
-      position: relative;
-      height: 280px;
-      background: var(--banner);
-      border: 1px solid #6f7378;
-      border-radius: var(--radius);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background-size: cover;
-      background-position: center;
-    }
-
-    .banner::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.12));
-      pointer-events: none;
-    }
-
-    .banner-title {
-      position: relative;
-      z-index: 1;
-      margin: 0;
-      padding: 0 20px;
-      font-size: clamp(28px, 5vw, 48px);
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: #ffffff;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-      text-align: center;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn:hover {
-      background: #eef1f5;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .btn-dark {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .btn-dark:hover {
-      background: #282c36;
-    }
-
-    /* Top bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* Home Category Grid */
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    @media (max-width: 960px) {
-      .cat-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 520px) {
-      .cat-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .cat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: transform 0.15s ease, border-color 0.15s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cat-card:hover {
-      transform: translateY(-2px);
-      border-color: #9aa2b1;
-    }
-
-    .cat-thumb {
-      height: 150px;
-      background: var(--banner);
-      background-size: cover;
-      background-position: center;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cat-body {
-      padding: 14px 12px;
-      text-align: center;
-    }
-
-    .cat-name {
-      margin: 0 0 10px;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-
-    .cat-meta {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 3px 10px;
-      font-size: 12px;
-      text-align: left;
-      color: var(--muted);
-    }
-
-    .cat-meta strong {
-      color: var(--text);
-      text-align: right;
-      font-weight: 700;
-    }
-
-    .wishlist-bar {
-      margin-top: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      cursor: not-allowed;
-      user-select: none;
-    }
-
-    /* Stats Row */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    @media (max-width: 680px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-
-    .stat-label {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .stat-value {
-      margin-top: 4px;
-      font-size: 24px;
-      font-weight: 900;
-    }
-
-    /* Controls */
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .search-input {
-      flex: 1 1 260px;
-      height: 42px;
-      padding: 0 18px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    .filter-select {
-      height: 42px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    /* Table */
-    .table-wrap {
-      margin-top: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
-      box-shadow: var(--shadow);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
-
-    th {
-      text-align: left;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      background: #fafbfd;
-    }
-
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid #edf0f5;
-      vertical-align: middle;
-      font-size: 14px;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .sub-row td {
-      padding-top: 0;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .tags {
-      display: inline-flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .chip {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--chip-bg);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .image-link {
-      appearance: none;
-      border: none;
-      background: none;
-      padding: 0;
-      font: inherit;
-      font-weight: 600;
-      color: var(--text);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-    }
-
-    .image-link:hover {
-      color: #0b57d0;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 18, 25, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .modal-close {
-      appearance: none;
-      border: none;
-      background: none;
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      color: var(--muted);
-    }
-
-    .modal-body {
-      padding: 18px;
-      display: grid;
-      gap: 12px;
-    }
-
-    .modal-img {
-      width: 100%;
-      max-height: 360px;
-      object-fit: contain;
-      background: #f1f3f6;
-      border-radius: 8px;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 12px 18px;
-      border-top: 1px solid var(--border);
-      background: #fafbfd;
-    }
-
-    .note {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div id="app"></div>
-
-    <div class="note">
-      <span>Dữ liệu đồng bộ trực tiếp từ Google Sheets (chế độ chỉ xem - Read Only).</span>
-      <span id="storageStatus"></span>
-    </div>
-  </div>
-
-  <!-- Popup xem ảnh mô hình -->
-  <div id="imageModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="imageModalTitle" class="modal-title">Hình mô hình</h3>
-        <button class="modal-close" type="button" onclick="closeModal('imageModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <img id="imageModalImg" class="modal-img" alt="" />
-        <p id="imageModalCaption" style="margin:0;font-size:13px;color:var(--muted)"></p>
-      </div>
-      <div class="modal-footer">
-        <button class="btn" type="button" onclick="closeModal('imageModal')">Đóng</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const READ_ONLY = true;
-    const STORAGE_KEY = "LOI_PHAM_COLLECTION_V3";
-
-    // Thay đường dẫn ảnh banner của bạn ở đây (hoặc bỏ ảnh vào thư mục ./banners/ trên GitHub)
-    const BANNERS = {
-      home: "./banners/home.jpg",
-      diecast: "./banners/diecast.jpg",
-      pokemon: "./banners/pokemon.jpg",
-      digimon: "./banners/digimon.jpg",
-      mecha: "./banners/mecha.jpg",
-      dinosaurs: "./banners/dinosaurs.jpg"
-    };
-
-    const SHEET_URLS = {
-      diecast: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=218379965&single=true&output=csv",
-      pokemon: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=1558084692&single=true&output=csv",
-      digimon: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=1869665358&single=true&output=csv",
-      mecha: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=422945054&single=true&output=csv",
-      dinosaurs: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=298170906&single=true&output=csv"
-    };
-
-    const CATEGORIES = [
+# Replace CATEGORIES definition with per-category filter/column specs matching the wireframes
+old_cats = '''    const CATEGORIES = [
       { id: "diecast", title: "DIECAST", extraLabel: "Year", showManufacturer: true },
       { id: "pokemon", title: "POKÉMON", extraLabel: "Generation", showManufacturer: false },
       { id: "digimon", title: "DIGIMON", extraLabel: "Year", showManufacturer: false },
       { id: "mecha", title: "MECHA", extraLabel: "Movie", showManufacturer: false },
       { id: "dinosaurs", title: "DINOSAURS", extraLabel: "Class", showManufacturer: false }
-    ];
+    ];'''
 
-    let state = {
-      route: "home",
-      items: loadCachedItems()
-    };
-
-    let filters = { search: "", brand: "", extra: "", cls: "", price: "" };
-    let isSyncing = false;
-
-    function loadCachedItems() {
-      const empty = { diecast: [], pokemon: [], digimon: [], mecha: [], dinosaurs: [] };
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return empty;
-        const parsed = JSON.parse(raw);
-        return { ...empty, ...parsed };
-      } catch {
-        return empty;
+new_cats = '''    const CATEGORIES = [
+      {
+        id: "diecast",
+        title: "DIECAST",
+        filters: [
+          { key: "manufacturer", label: "MANUFACTURER", field: "manufacturer" },
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "cls", label: "CLASS", field: "cls" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "manufacturer", label: "MANUFACTURER" },
+          { key: "name", label: "NAME" },
+          { key: "brand", label: "BRAND" },
+          { key: "cls", label: "CLASS" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: ["extra", "series", "country"],
+        showManufacturerChip: false
+      },
+      {
+        id: "pokemon",
+        title: "POKÉMON",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "extra", label: "GENERATION", field: "extra" },
+          { key: "cls", label: "TYPE", field: "cls" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "extra", label: "GENERATION" },
+          { key: "cls", label: "TYPE" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: ["year", "size", "country"],
+        showManufacturerChip: false
+      },
+      {
+        id: "digimon",
+        title: "DIGIMON",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "extra", label: "YEAR", field: "extra" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "extra", label: "YEAR" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: [],
+        showManufacturerChip: false
+      },
+      {
+        id: "mecha",
+        title: "MECHA",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "extra", label: "MOVIE", field: "extra" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "extra", label: "MOVIE" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: [],
+        showManufacturerChip: false
+      },
+      {
+        id: "dinosaurs",
+        title: "DINOSAURS",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "cls", label: "CLASS", field: "cls" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "cls", label: "CLASS" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: [],
+        showManufacturerChip: false
       }
-    }
+    ];'''
 
-    function saveCachedItems() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
-      } catch {
-        // Bỏ qua nếu vượt dung lượng localStorage
-      }
-    }
+assert old_cats in code, "old_cats not found"
+code = code.replace(old_cats, new_cats, 1)
 
-    function setStatus(msg) {
-      const el = document.getElementById("storageStatus");
-      if (el) el.textContent = msg;
-    }
+old_filters_state = 'let filters = { search: "", brand: "", extra: "", cls: "", price: "" };'
+new_filters_state = 'let filters = { search: "", manufacturer: "", brand: "", extra: "", cls: "", price: "" };'
+assert old_filters_state in code, "old_filters_state not found"
+code = code.replace(old_filters_state, new_filters_state, 1)
 
-    function parseCsvLine(line) {
-      const out = [];
-      let cur = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-          continue;
-        }
-        if (ch === "," && !inQuotes) {
-          out.push(cur.trim());
-          cur = "";
-          continue;
-        }
-        cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
-    }
-
-    function parsePriceVnd(raw) {
-      const cleaned = String(raw || "")
-        .replace(/\s+/g, "")
-        .replace(",", ".")
-        .replace(/[^0-9.]/g, "");
-      const num = parseFloat(cleaned);
-      return Number.isFinite(num) ? Math.round(num * 1000) : 0;
-    }
-
-    async function syncFromGoogleSheets() {
-      if (isSyncing) return;
-      isSyncing = true;
-      setStatus("Đang đồng bộ từ Google Sheets...");
-      render();
-
-      let okCount = 0;
-      for (const [catId, url] of Object.entries(SHEET_URLS)) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const text = await res.text();
-          const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-          if (lines.length < 2) continue;
-
-          const headers = parseCsvLine(lines[0]).map((h) => h.trim().toUpperCase());
-          const idx = (name) => headers.indexOf(name);
-          const getCol = (cols, name) => {
-            const i = idx(name);
-            return i >= 0 && cols[i] !== undefined ? cols[i].trim() : "";
-          };
-
-          const parsedItems = lines.slice(1).map((line, i) => {
-            const cols = parseCsvLine(line);
-            const name = getCol(cols, "NAME") || getCol(cols, "POKEMON") || getCol(cols, "DIGIMON");
-            if (!name) return null;
-
-            const tags = [
-              getCol(cols, "YEAR"),
-              getCol(cols, "SERIES"),
-              getCol(cols, "COUNTRY"),
-              getCol(cols, "SIZE")
-            ].filter(Boolean);
-
-            return {
+old_parse_item = '''            return {
               id: `${catId}_${i + 1}`,
               name,
               manufacturer: getCol(cols, "MANUFACTURER"),
@@ -619,122 +125,74 @@
               price: parsePriceVnd(getCol(cols, "PRICE")),
               tags,
               image: getCol(cols, "IMAGE")
-            };
-          }).filter(Boolean);
+            };'''
 
-          state.items[catId] = parsedItems;
-          okCount++;
-        } catch (err) {
-          console.error("Lỗi đồng bộ sheet:", catId, err);
-        }
-      }
+new_parse_item = '''            const year = getCol(cols, "YEAR");
+            const series = getCol(cols, "SERIES");
+            const country = getCol(cols, "COUNTRY");
+            const size = getCol(cols, "SIZE");
+            const generation = getCol(cols, "GENERATION");
+            const movie = getCol(cols, "MOVIE");
+            const clsVal = getCol(cols, "CLASS") || getCol(cols, "TYPE");
+            const extraVal =
+              catId === "diecast" ? year :
+              catId === "pokemon" ? generation :
+              catId === "digimon" ? year :
+              catId === "mecha" ? movie :
+              catId === "dinosaurs" ? clsVal : "";
 
-      isSyncing = false;
-      saveCachedItems();
-      setStatus(okCount > 0
-        ? `Cập nhật ${okCount}/5 sheet lúc ${new Date().toLocaleTimeString("vi-VN")}`
-        : "Không thể tải Google Sheets"
-      );
-      render();
-    }
+            return {
+              id: `${catId}_${i + 1}`,
+              name,
+              manufacturer: getCol(cols, "MANUFACTURER"),
+              brand: getCol(cols, "BRAND"),
+              cls: clsVal,
+              extra: extraVal,
+              year,
+              series,
+              country,
+              size,
+              price: parsePriceVnd(getCol(cols, "PRICE")),
+              tags,
+              image: getCol(cols, "IMAGE")
+            };'''
 
-    function formatShortVND(val) {
-      if (val >= 1000000) {
-        const m = (val / 1000000).toFixed(1).replace(/\.0$/, "");
-        return m + " TRIỆU";
-      }
-      if (val >= 1000) {
-        return Math.round(val / 1000) + "k";
-      }
-      return val.toLocaleString("vi-VN") + "đ";
-    }
+assert old_parse_item in code, "old_parse_item not found"
+code = code.replace(old_parse_item, new_parse_item, 1)
 
-    function placeholderSvg(title) {
-      const safe = String(title || "Mô hình").replace(/[<>&]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e5e8ee"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#555c69">Chưa có ảnh: ${safe}</text></svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
+old_nav = 'filters = { search: "", brand: "", extra: "", cls: "", price: "" };'
+new_nav = 'filters = { search: "", manufacturer: "", brand: "", extra: "", cls: "", price: "" };'
+assert old_nav in code, "old_nav not found"
+code = code.replace(old_nav, new_nav, 1)
 
-    function navigate(route) {
-      state.route = route;
-      filters = { search: "", brand: "", extra: "", cls: "", price: "" };
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+start_marker = "    function renderCategory(cat) {"
+end_marker = "    function render() {"
+s_idx = code.index(start_marker)
+e_idx = code.index(end_marker)
 
-    function openImageModal(name, brand, imageUrl) {
-      document.getElementById("imageModalTitle").textContent = name;
-      document.getElementById("imageModalImg").src = imageUrl || placeholderSvg(name);
-      document.getElementById("imageModalCaption").textContent = brand ? `Brand: ${brand}` : "Mô hình trong bộ sưu tập";
-      document.getElementById("imageModal").classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function renderBanner(key, title) {
-      const img = BANNERS[key];
-      const style = img ? `style="background-image:url('${img.replace(/'/g, "%27")}')"` : "";
-      return `
-        <div class="banner" ${style}>
-          <h1 class="banner-title">${title}</h1>
-        </div>
-      `;
-    }
-
-    function renderHome() {
-      const cardsHtml = CATEGORIES.map((cat) => {
-        const list = state.items[cat.id] || [];
-        const total = list.length;
-        const value = list.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
-        const thumb = BANNERS[cat.id];
-        const thumbStyle = thumb ? `style="background-image:url('${thumb.replace(/'/g, "%27")}')"` : "";
-        return `
-          <div class="cat-card" onclick="navigate('${cat.id}')">
-            <div class="cat-thumb" ${thumbStyle}></div>
-            <div class="cat-body">
-              <h2 class="cat-name">${cat.title}</h2>
-              <div class="cat-meta">
-                <span>Total</span><strong>${total}</strong>
-                <span>Value</span><strong>${formatShortVND(value)}</strong>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div class="topbar">
-          <div class="tabs">
-            <button class="btn btn-dark" type="button">HOME</button>
-            ${CATEGORIES.map((c) => `<button class="btn" type="button" onclick="navigate('${c.id}')">${c.title}</button>`).join("")}
-          </div>
-          <div class="tabs">
-            <button class="btn" type="button" onclick="syncFromGoogleSheets()" ${isSyncing ? "disabled" : ""}>
-              ${isSyncing ? "Đang sync..." : "Sync Sheets"}
-            </button>
-          </div>
-        </div>
-        ${renderBanner("home", "MY COLLECTION - LOI PHAM")}
-        <div class="cat-grid">${cardsHtml}</div>
-        <div class="wishlist-bar" title="Trang Wishlist chưa có">WISH LIST (COMING SOON)</div>
-      `;
-    }
-
-    function renderCategory(cat) {
+new_render_category = '''    function renderCategory(cat) {
       const allItems = state.items[cat.id] || [];
-      const brands = [...new Set(allItems.map((x) => x.brand).filter(Boolean))].sort();
-      const extras = [...new Set(allItems.map((x) => x.extra).filter(Boolean))].sort();
-      const classes = [...new Set(allItems.map((x) => x.cls).filter(Boolean))].sort();
 
       let filtered = allItems.filter((item) => {
         const q = filters.search.toLowerCase();
-        const matchSearch = !q || [item.name, item.brand, item.manufacturer, item.cls, item.extra, ...(item.tags || [])].join(" ").toLowerCase().includes(q);
+        const matchSearch = !q || [
+          item.name,
+          item.brand,
+          item.manufacturer,
+          item.cls,
+          item.extra,
+          item.year,
+          item.series,
+          item.country,
+          item.size,
+          ...(item.tags || [])
+        ].join(" ").toLowerCase().includes(q);
+
+        const matchManu = !filters.manufacturer || item.manufacturer === filters.manufacturer;
         const matchBrand = !filters.brand || item.brand === filters.brand;
         const matchExtra = !filters.extra || item.extra === filters.extra;
         const matchCls = !filters.cls || item.cls === filters.cls;
-        return matchSearch && matchBrand && matchExtra && matchCls;
+        return matchSearch && matchManu && matchBrand && matchExtra && matchCls;
       });
 
       if (filters.price === "asc") filtered = [...filtered].sort((a, b) => a.price - b.price);
@@ -744,27 +202,53 @@
       const value = filtered.reduce((s, x) => s + (Number(x.price) || 0), 0);
       const avg = total ? Math.round(value / total) : 0;
 
+      const filterControlsHtml = cat.filters.map((f) => {
+        if (f.type === "price") {
+          return `
+            <select class="filter-select" onchange="filters.price=this.value; render();">
+              <option value="">PRICE</option>
+              <option value="asc" ${filters.price === "asc" ? "selected" : ""}>Thấp → Cao</option>
+              <option value="desc" ${filters.price === "desc" ? "selected" : ""}>Cao → Thấp</option>
+            </select>
+          `;
+        }
+        const opts = [...new Set(allItems.map((x) => x[f.field]).filter(Boolean))].sort();
+        const curVal = filters[f.key] || "";
+        return `
+          <select class="filter-select" onchange="filters['${f.key}']=this.value; render();">
+            <option value="">${f.label}</option>
+            ${opts.map((o) => `<option value="${String(o).replace(/"/g, "&quot;")}" ${curVal === o ? "selected" : ""}>${o}</option>`).join("")}
+          </select>
+        `;
+      }).join("");
+
+      const colCount = cat.columns.length;
+      const headersHtml = cat.columns.map((c) => `<th>${c.label}</th>`).join("");
+
       const rowsHtml = filtered.map((item, idx) => {
-        const chips = (item.tags || []).map((t) => `<span class="chip">${t}</span>`).join("");
+        const cellsHtml = cat.columns.map((c) => {
+          if (c.key === "no") return `<td>${idx + 1}</td>`;
+          if (c.key === "name") return `<td><strong>${item.name}</strong></td>`;
+          if (c.key === "price") return `<td style="font-weight:800">${formatShortVND(item.price)}</td>`;
+          return `<td>${item[c.key] || "-"}</td>`;
+        }).join("");
+
+        const chipValues = (cat.subChips || [])
+          .map((k) => item[k])
+          .filter(Boolean);
+        const chips = chipValues.map((t) => `<span class="chip">${t}</span>`).join("");
+
         const encodedImg = encodeURIComponent(item.image || "");
         const encodedName = encodeURIComponent(item.name || "");
         const encodedBrand = encodeURIComponent(item.brand || "");
+        const spanCols = Math.max(1, colCount - 2);
+
         return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${item.brand || "-"}</td>
-            <td><strong>${item.name}</strong></td>
-            <td>${item.extra || "-"}</td>
-            <td>${item.cls || "-"}</td>
-            <td style="font-weight:800">${formatShortVND(item.price)}</td>
-          </tr>
+          <tr>${cellsHtml}</tr>
           <tr class="sub-row">
             <td></td>
-            <td colspan="4">
-              <div class="tags">
-                ${cat.showManufacturer && item.manufacturer ? `<span class="chip">${item.manufacturer}</span>` : ""}
-                ${chips}
-              </div>
+            <td colspan="${spanCols}">
+              <div class="tags">${chips}</div>
             </td>
             <td>
               <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">image</button>
@@ -796,57 +280,28 @@
 
         <div class="controls">
           <input class="search-input" placeholder="Search..." value="${filters.search.replace(/"/g, "&quot;")}" oninput="filters.search=this.value; render();" />
-          <select class="filter-select" onchange="filters.brand=this.value; render();">
-            <option value="">BRAND</option>
-            ${brands.map((b) => `<option value="${b.replace(/"/g, "&quot;")}" ${filters.brand === b ? "selected" : ""}>${b}</option>`).join("")}
-          </select>
-          <select class="filter-select" onchange="filters.extra=this.value; render();">
-            <option value="">${cat.extraLabel.toUpperCase()}</option>
-            ${extras.map((e) => `<option value="${e.replace(/"/g, "&quot;")}" ${filters.extra === e ? "selected" : ""}>${e}</option>`).join("")}
-          </select>
-          <select class="filter-select" onchange="filters.cls=this.value; render();">
-            <option value="">CLASS / TYPE</option>
-            ${classes.map((c) => `<option value="${c.replace(/"/g, "&quot;")}" ${filters.cls === c ? "selected" : ""}>${c}</option>`).join("")}
-          </select>
-          <select class="filter-select" onchange="filters.price=this.value; render();">
-            <option value="">PRICE</option>
-            <option value="asc" ${filters.price === "asc" ? "selected" : ""}>Thấp → Cao</option>
-            <option value="desc" ${filters.price === "desc" ? "selected" : ""}>Cao → Thấp</option>
-          </select>
+          ${filterControlsHtml}
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>No</th>
-                <th>BRAND</th>
-                <th>NAME</th>
-                <th>${cat.extraLabel.toUpperCase()}</th>
-                <th>CLASS / TYPE</th>
-                <th>PRICE</th>
-              </tr>
+              <tr>${headersHtml}</tr>
             </thead>
             <tbody>
-              ${rowsHtml || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Chưa có mô hình phù hợp.</td></tr>`}
+              ${rowsHtml || `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:24px">Chưa có mô hình phù hợp.</td></tr>`}
             </tbody>
           </table>
         </div>
       `;
     }
 
-    function render() {
-      const app = document.getElementById("app");
-      if (state.route === "home") {
-        app.innerHTML = renderHome();
-      } else {
-        const cat = CATEGORIES.find((c) => c.id === state.route) || CATEGORIES[0];
-        app.innerHTML = renderCategory(cat);
-      }
-    }
+'''
 
-    render();
-    syncFromGoogleSheets();
-  </script>
-</body>
-</html>
+code = code[:s_idx] + new_render_category + code[e_idx:]
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(code)
+
+print("Updated index.html successfully")
+
