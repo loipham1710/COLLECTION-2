@@ -72,16 +72,6 @@
       text-align: center;
     }
 
-    .banner-actions {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 2;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
     .btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -376,27 +366,6 @@
       color: #0b57d0;
     }
 
-    .row-actions {
-      display: inline-flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .link-btn {
-      appearance: none;
-      border: none;
-      background: none;
-      padding: 0;
-      font-size: 12px;
-      color: var(--muted);
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .link-btn:hover {
-      color: var(--text);
-    }
-
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -461,25 +430,6 @@
       border-radius: 8px;
     }
 
-    .field {
-      display: grid;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .field input {
-      height: 38px;
-      padding: 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-    }
-
     .modal-footer {
       display: flex;
       justify-content: flex-end;
@@ -505,7 +455,7 @@
     <div id="app"></div>
 
     <div class="note">
-      <span>Dữ liệu đồng bộ trực tiếp từ Google Sheets (cache trên localStorage). Sửa trên Sheet → bấm <strong>Sync Sheets</strong> để cập nhật.</span>
+      <span>Dữ liệu đồng bộ trực tiếp từ Google Sheets (chế độ chỉ xem - Read Only).</span>
       <span id="storageStatus"></span>
     </div>
   </div>
@@ -527,81 +477,19 @@
     </div>
   </div>
 
-  <!-- Popup thêm/sửa mô hình -->
-  <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="itemModalTitle" class="modal-title">Thêm mô hình</h3>
-        <button class="modal-close" type="button" onclick="closeModal('itemModal')">&times;</button>
-      </div>
-      <form id="itemForm" class="modal-body">
-        <input type="hidden" id="itemId" />
-        <div class="field">
-          <label>Name *</label>
-          <input id="fName" required />
-        </div>
-        <div class="field">
-          <label>Brand</label>
-          <input id="fBrand" />
-        </div>
-        <div class="field" id="fieldManufacturer">
-          <label>Manufacturer</label>
-          <input id="fManufacturer" />
-        </div>
-        <div class="field" id="fieldClass">
-          <label>Class / Type</label>
-          <input id="fClass" />
-        </div>
-        <div class="field" id="fieldExtra">
-          <label id="labelExtra">Year / Generation / Movie</label>
-          <input id="fExtra" />
-        </div>
-        <div class="field">
-          <label>Price (VNĐ, VD: 55000 hoặc 547000)</label>
-          <input id="fPrice" type="number" min="0" step="500" required />
-        </div>
-        <div class="field">
-          <label>Tags (cách nhau dấu phẩy, VD: 2012, Basic, Italy)</label>
-          <input id="fTags" />
-        </div>
-        <div class="field">
-          <label>Image URL (link ảnh mô hình)</label>
-          <input id="fImage" placeholder="https://..." />
-        </div>
-      </form>
-      <div class="modal-footer">
-        <button class="btn" type="button" onclick="closeModal('itemModal')">Hủy</button>
-        <button class="btn btn-dark" type="submit" form="itemForm">Lưu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Popup đổi banner -->
-  <div id="bannerModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">Đổi ảnh bìa banner</h3>
-        <button class="modal-close" type="button" onclick="closeModal('bannerModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="field">
-          <label>URL ảnh banner (để trống để về khung xám mặc định)</label>
-          <input id="bannerUrlInput" placeholder="https://..." />
-        </div>
-        <div class="field">
-          <label>Hoặc chọn file ảnh từ máy</label>
-          <input id="bannerFileInput" type="file" accept="image/*" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn" type="button" onclick="closeModal('bannerModal')">Hủy</button>
-        <button class="btn btn-dark" type="button" onclick="saveBanner()">Áp dụng</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = "LOI_PHAM_COLLECTION_V2";
+    const READ_ONLY = true;
+    const STORAGE_KEY = "LOI_PHAM_COLLECTION_V3";
+
+    // Thay đường dẫn ảnh banner của bạn ở đây (hoặc bỏ ảnh vào thư mục ./banners/ trên GitHub)
+    const BANNERS = {
+      home: "./banners/home.jpg",
+      diecast: "./banners/diecast.jpg",
+      pokemon: "./banners/pokemon.jpg",
+      digimon: "./banners/digimon.jpg",
+      mecha: "./banners/mecha.jpg",
+      dinosaurs: "./banners/dinosaurs.jpg"
+    };
 
     const SHEET_URLS = {
       diecast: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=218379965&single=true&output=csv",
@@ -611,60 +499,39 @@
       dinosaurs: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRtdTIY2IzzFkg8us64kjpOuNGi00LYnplFUpQis1qVikbTuF8B0BLHoVAB4rGWbXBgcsRAMrpqT9jH/pub?gid=298170906&single=true&output=csv"
     };
 
-    const DEFAULT_STATE = {
+    const CATEGORIES = [
+      { id: "diecast", title: "DIECAST", extraLabel: "Year", showManufacturer: true },
+      { id: "pokemon", title: "POKÉMON", extraLabel: "Generation", showManufacturer: false },
+      { id: "digimon", title: "DIGIMON", extraLabel: "Year", showManufacturer: false },
+      { id: "mecha", title: "MECHA", extraLabel: "Movie", showManufacturer: false },
+      { id: "dinosaurs", title: "DINOSAURS", extraLabel: "Class", showManufacturer: false }
+    ];
+
+    let state = {
       route: "home",
-      banners: {
-        home: "",
-        diecast: "",
-        pokemon: "",
-        digimon: "",
-        mecha: "",
-        dinosaurs: ""
-      },
-      categories: [
-        { id: "diecast", title: "DIECAST", extraLabel: "Year", showManufacturer: true },
-        { id: "pokemon", title: "POKÉMON", extraLabel: "Generation", showManufacturer: false },
-        { id: "digimon", title: "DIGIMON", extraLabel: "Year", showManufacturer: false },
-        { id: "mecha", title: "MECHA", extraLabel: "Movie", showManufacturer: false },
-        { id: "dinosaurs", title: "DINOSAURS", extraLabel: "Class", showManufacturer: false }
-      ],
-      items: {
-        diecast: [],
-        pokemon: [],
-        digimon: [],
-        mecha: [],
-        dinosaurs: []
-      }
+      items: loadCachedItems()
     };
 
-    let state = loadState();
     let filters = { search: "", brand: "", extra: "", cls: "", price: "" };
-    let bannerTargetKey = "home";
-    let editingItemId = null;
     let isSyncing = false;
 
-    function loadState() {
+    function loadCachedItems() {
+      const empty = { diecast: [], pokemon: [], digimon: [], mecha: [], dinosaurs: [] };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return empty;
         const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          banners: { ...DEFAULT_STATE.banners, ...(parsed.banners || {}) },
-          items: { ...DEFAULT_STATE.items, ...(parsed.items || {}) }
-        };
+        return { ...empty, ...parsed };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return empty;
       }
     }
 
-    function saveState() {
+    function saveCachedItems() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        setStatus("Đã lưu lúc " + new Date().toLocaleTimeString("vi-VN"));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
       } catch {
-        setStatus("Không lưu được (dữ liệu/ảnh vượt dung lượng localStorage)");
+        // Bỏ qua nếu vượt dung lượng localStorage
       }
     }
 
@@ -763,10 +630,10 @@
       }
 
       isSyncing = false;
-      saveState();
+      saveCachedItems();
       setStatus(okCount > 0
-        ? `Đã đồng bộ ${okCount}/5 sheet lúc ${new Date().toLocaleTimeString("vi-VN")}`
-        : "Không thể tải Google Sheets (kiểm tra lại mạng/quyền chia sẻ)"
+        ? `Cập nhật ${okCount}/5 sheet lúc ${new Date().toLocaleTimeString("vi-VN")}`
+        : "Không thể tải Google Sheets"
       );
       render();
     }
@@ -791,38 +658,8 @@
     function navigate(route) {
       state.route = route;
       filters = { search: "", brand: "", extra: "", cls: "", price: "" };
-      saveState();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function openBannerModal(key) {
-      bannerTargetKey = key;
-      const current = state.banners[key] || "";
-      document.getElementById("bannerUrlInput").value = current.startsWith("data:") ? "" : current;
-      document.getElementById("bannerFileInput").value = "";
-      document.getElementById("bannerModal").classList.add("open");
-    }
-
-    function saveBanner() {
-      const fileInput = document.getElementById("bannerFileInput");
-      const urlVal = document.getElementById("bannerUrlInput").value.trim();
-
-      if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.banners[bannerTargetKey] = reader.result;
-          saveState();
-          closeModal("bannerModal");
-          render();
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        state.banners[bannerTargetKey] = urlVal;
-        saveState();
-        closeModal("bannerModal");
-        render();
-      }
     }
 
     function openImageModal(name, brand, imageUrl) {
@@ -832,113 +669,27 @@
       document.getElementById("imageModal").classList.add("open");
     }
 
-    function openItemModal(itemId = null) {
-      const cat = state.categories.find((c) => c.id === state.route);
-      if (!cat) return;
-      editingItemId = itemId;
-      const list = state.items[cat.id] || [];
-      const item = itemId ? list.find((x) => x.id === itemId) : null;
-
-      document.getElementById("itemModalTitle").textContent = item ? "Sửa mô hình" : `Thêm mô hình - ${cat.title}`;
-      document.getElementById("fName").value = item?.name || "";
-      document.getElementById("fBrand").value = item?.brand || "";
-      document.getElementById("fManufacturer").value = item?.manufacturer || "";
-      document.getElementById("fClass").value = item?.cls || "";
-      document.getElementById("fExtra").value = item?.extra || "";
-      document.getElementById("fPrice").value = item?.price ?? 50000;
-      document.getElementById("fTags").value = (item?.tags || []).join(", ");
-      document.getElementById("fImage").value = item?.image || "";
-
-      document.getElementById("fieldManufacturer").style.display = cat.showManufacturer ? "grid" : "none";
-      document.getElementById("labelExtra").textContent = cat.extraLabel;
-
-      document.getElementById("itemModal").classList.add("open");
-    }
-
-    document.getElementById("itemForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const catId = state.route;
-      const list = state.items[catId] || [];
-      const payload = {
-        id: editingItemId || ("item_" + Date.now()),
-        name: document.getElementById("fName").value.trim(),
-        brand: document.getElementById("fBrand").value.trim(),
-        manufacturer: document.getElementById("fManufacturer").value.trim(),
-        cls: document.getElementById("fClass").value.trim(),
-        extra: document.getElementById("fExtra").value.trim(),
-        price: Number(document.getElementById("fPrice").value) || 0,
-        tags: document.getElementById("fTags").value.split(",").map((s) => s.trim()).filter(Boolean),
-        image: document.getElementById("fImage").value.trim()
-      };
-
-      if (editingItemId) {
-        const idx = list.findIndex((x) => x.id === editingItemId);
-        if (idx !== -1) list[idx] = payload;
-      } else {
-        list.push(payload);
-      }
-      state.items[catId] = list;
-      saveState();
-      closeModal("itemModal");
-      render();
-    });
-
-    function deleteItem(catId, id) {
-      if (!confirm("Xóa mô hình này?")) return;
-      state.items[catId] = (state.items[catId] || []).filter((x) => x.id !== id);
-      saveState();
-      render();
-    }
-
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
     }
 
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "collection-data.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJson(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          state = { ...state, ...data };
-          saveState();
-          render();
-        } catch {
-          alert("File JSON không hợp lệ.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
     function renderBanner(key, title) {
-      const img = state.banners[key];
+      const img = BANNERS[key];
       const style = img ? `style="background-image:url('${img.replace(/'/g, "%27")}')"` : "";
       return `
         <div class="banner" ${style}>
-          <div class="banner-actions">
-            <button class="btn" type="button" onclick="openBannerModal('${key}')">Đổi banner</button>
-          </div>
           <h1 class="banner-title">${title}</h1>
         </div>
       `;
     }
 
     function renderHome() {
-      const cardsHtml = state.categories.map((cat) => {
+      const cardsHtml = CATEGORIES.map((cat) => {
         const list = state.items[cat.id] || [];
         const total = list.length;
         const value = list.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
-        const thumbStyle = state.banners[cat.id] ? `style="background-image:url('${state.banners[cat.id]}')"` : "";
+        const thumb = BANNERS[cat.id];
+        const thumbStyle = thumb ? `style="background-image:url('${thumb.replace(/'/g, "%27")}')"` : "";
         return `
           <div class="cat-card" onclick="navigate('${cat.id}')">
             <div class="cat-thumb" ${thumbStyle}></div>
@@ -957,16 +708,12 @@
         <div class="topbar">
           <div class="tabs">
             <button class="btn btn-dark" type="button">HOME</button>
-            ${state.categories.map((c) => `<button class="btn" type="button" onclick="navigate('${c.id}')">${c.title}</button>`).join("")}
+            ${CATEGORIES.map((c) => `<button class="btn" type="button" onclick="navigate('${c.id}')">${c.title}</button>`).join("")}
           </div>
           <div class="tabs">
-            <button class="btn btn-dark" type="button" onclick="syncFromGoogleSheets()" ${isSyncing ? "disabled" : ""}>
+            <button class="btn" type="button" onclick="syncFromGoogleSheets()" ${isSyncing ? "disabled" : ""}>
               ${isSyncing ? "Đang sync..." : "Sync Sheets"}
             </button>
-            <button class="btn" type="button" onclick="exportJson()">Export JSON</button>
-            <label class="btn" style="margin:0">
-              Import JSON <input type="file" accept=".json" hidden onchange="importJson(this.files[0])" />
-            </label>
           </div>
         </div>
         ${renderBanner("home", "MY COLLECTION - LOI PHAM")}
@@ -1020,11 +767,7 @@
               </div>
             </td>
             <td>
-              <div class="row-actions">
-                <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">image</button>
-                <button class="link-btn" type="button" onclick="openItemModal('${item.id}')">Sửa</button>
-                <button class="link-btn" type="button" onclick="deleteItem('${cat.id}', '${item.id}')">Xóa</button>
-              </div>
+              <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">image</button>
             </td>
           </tr>
         `;
@@ -1034,13 +777,12 @@
         <div class="topbar">
           <div class="tabs">
             <button class="btn" type="button" onclick="navigate('home')">← HOME</button>
-            ${state.categories.map((c) => `<button class="btn ${c.id === cat.id ? "btn-dark" : ""}" type="button" onclick="navigate('${c.id}')">${c.title}</button>`).join("")}
+            ${CATEGORIES.map((c) => `<button class="btn ${c.id === cat.id ? "btn-dark" : ""}" type="button" onclick="navigate('${c.id}')">${c.title}</button>`).join("")}
           </div>
           <div class="tabs">
             <button class="btn" type="button" onclick="syncFromGoogleSheets()" ${isSyncing ? "disabled" : ""}>
               ${isSyncing ? "Đang sync..." : "Sync Sheets"}
             </button>
-            <button class="btn btn-dark" type="button" onclick="openItemModal()">+ Thêm mô hình</button>
           </div>
         </div>
 
@@ -1098,7 +840,7 @@
       if (state.route === "home") {
         app.innerHTML = renderHome();
       } else {
-        const cat = state.categories.find((c) => c.id === state.route) || state.categories[0];
+        const cat = CATEGORIES.find((c) => c.id === state.route) || CATEGORIES[0];
         app.innerHTML = renderCategory(cat);
       }
     }
