@@ -1,307 +1,33 @@
-with open("index-v2.html", "r", encoding="utf-8") as f:
+import os
+print("Files in sandbox:", os.listdir("."))
+
+src = "index.html" if os.path.exists("index.html") else "index-v2.html"
+with open(src, "r", encoding="utf-8") as f:
     code = f.read()
 
-# Replace CATEGORIES definition with per-category filter/column specs matching the wireframes
-old_cats = '''    const CATEGORIES = [
-      { id: "diecast", title: "DIECAST", extraLabel: "Year", showManufacturer: true },
-      { id: "pokemon", title: "POKÉMON", extraLabel: "Generation", showManufacturer: false },
-      { id: "digimon", title: "DIGIMON", extraLabel: "Year", showManufacturer: false },
-      { id: "mecha", title: "MECHA", extraLabel: "Movie", showManufacturer: false },
-      { id: "dinosaurs", title: "DINOSAURS", extraLabel: "Class", showManufacturer: false }
-    ];'''
+old_banners = '''    const BANNERS = {
+      home: "./banners/home.jpg",
+      diecast: "./banners/diecast.jpg",
+      pokemon: "./banners/pokemon.jpg",
+      digimon: "./banners/digimon.jpg",
+      mecha: "./banners/mecha.jpg",
+      dinosaurs: "./banners/dinosaurs.jpg"
+    };'''
 
-new_cats = '''    const CATEGORIES = [
-      {
-        id: "diecast",
-        title: "DIECAST",
-        filters: [
-          { key: "manufacturer", label: "MANUFACTURER", field: "manufacturer" },
-          { key: "brand", label: "BRAND", field: "brand" },
-          { key: "cls", label: "CLASS", field: "cls" },
-          { key: "price", label: "PRICE", type: "price" }
-        ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "manufacturer", label: "MANUFACTURER" },
-          { key: "name", label: "NAME" },
-          { key: "brand", label: "BRAND" },
-          { key: "cls", label: "CLASS" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: ["extra", "series", "country"],
-        showManufacturerChip: false
-      },
-      {
-        id: "pokemon",
-        title: "POKÉMON",
-        filters: [
-          { key: "brand", label: "BRAND", field: "brand" },
-          { key: "extra", label: "GENERATION", field: "extra" },
-          { key: "cls", label: "TYPE", field: "cls" },
-          { key: "price", label: "PRICE", type: "price" }
-        ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "extra", label: "GENERATION" },
-          { key: "cls", label: "TYPE" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: ["year", "size", "country"],
-        showManufacturerChip: false
-      },
-      {
-        id: "digimon",
-        title: "DIGIMON",
-        filters: [
-          { key: "brand", label: "BRAND", field: "brand" },
-          { key: "extra", label: "YEAR", field: "extra" },
-          { key: "price", label: "PRICE", type: "price" }
-        ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "extra", label: "YEAR" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: [],
-        showManufacturerChip: false
-      },
-      {
-        id: "mecha",
-        title: "MECHA",
-        filters: [
-          { key: "brand", label: "BRAND", field: "brand" },
-          { key: "extra", label: "MOVIE", field: "extra" },
-          { key: "price", label: "PRICE", type: "price" }
-        ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "extra", label: "MOVIE" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: [],
-        showManufacturerChip: false
-      },
-      {
-        id: "dinosaurs",
-        title: "DINOSAURS",
-        filters: [
-          { key: "brand", label: "BRAND", field: "brand" },
-          { key: "cls", label: "CLASS", field: "cls" },
-          { key: "price", label: "PRICE", type: "price" }
-        ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "cls", label: "CLASS" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: [],
-        showManufacturerChip: false
-      }
-    ];'''
+new_banners = '''    const BANNERS = {
+      home: "./home.jpg",
+      diecast: "./diecast.jpg",
+      pokemon: "./pokemon.jpg",
+      digimon: "./digimon.jpg",
+      mecha: "./mecha.jpg",
+      dinosaurs: "./dinosaur.jpg"
+    };'''
 
-assert old_cats in code, "old_cats not found"
-code = code.replace(old_cats, new_cats, 1)
-
-old_filters_state = 'let filters = { search: "", brand: "", extra: "", cls: "", price: "" };'
-new_filters_state = 'let filters = { search: "", manufacturer: "", brand: "", extra: "", cls: "", price: "" };'
-assert old_filters_state in code, "old_filters_state not found"
-code = code.replace(old_filters_state, new_filters_state, 1)
-
-old_parse_item = '''            return {
-              id: `${catId}_${i + 1}`,
-              name,
-              manufacturer: getCol(cols, "MANUFACTURER"),
-              brand: getCol(cols, "BRAND"),
-              cls: getCol(cols, "CLASS") || getCol(cols, "TYPE"),
-              extra: getCol(cols, "YEAR") || getCol(cols, "GENERATION") || getCol(cols, "MOVIE") || getCol(cols, "CLASS"),
-              price: parsePriceVnd(getCol(cols, "PRICE")),
-              tags,
-              image: getCol(cols, "IMAGE")
-            };'''
-
-new_parse_item = '''            const year = getCol(cols, "YEAR");
-            const series = getCol(cols, "SERIES");
-            const country = getCol(cols, "COUNTRY");
-            const size = getCol(cols, "SIZE");
-            const generation = getCol(cols, "GENERATION");
-            const movie = getCol(cols, "MOVIE");
-            const clsVal = getCol(cols, "CLASS") || getCol(cols, "TYPE");
-            const extraVal =
-              catId === "diecast" ? year :
-              catId === "pokemon" ? generation :
-              catId === "digimon" ? year :
-              catId === "mecha" ? movie :
-              catId === "dinosaurs" ? clsVal : "";
-
-            return {
-              id: `${catId}_${i + 1}`,
-              name,
-              manufacturer: getCol(cols, "MANUFACTURER"),
-              brand: getCol(cols, "BRAND"),
-              cls: clsVal,
-              extra: extraVal,
-              year,
-              series,
-              country,
-              size,
-              price: parsePriceVnd(getCol(cols, "PRICE")),
-              tags,
-              image: getCol(cols, "IMAGE")
-            };'''
-
-assert old_parse_item in code, "old_parse_item not found"
-code = code.replace(old_parse_item, new_parse_item, 1)
-
-old_nav = 'filters = { search: "", brand: "", extra: "", cls: "", price: "" };'
-new_nav = 'filters = { search: "", manufacturer: "", brand: "", extra: "", cls: "", price: "" };'
-assert old_nav in code, "old_nav not found"
-code = code.replace(old_nav, new_nav, 1)
-
-start_marker = "    function renderCategory(cat) {"
-end_marker = "    function render() {"
-s_idx = code.index(start_marker)
-e_idx = code.index(end_marker)
-
-new_render_category = '''    function renderCategory(cat) {
-      const allItems = state.items[cat.id] || [];
-
-      let filtered = allItems.filter((item) => {
-        const q = filters.search.toLowerCase();
-        const matchSearch = !q || [
-          item.name,
-          item.brand,
-          item.manufacturer,
-          item.cls,
-          item.extra,
-          item.year,
-          item.series,
-          item.country,
-          item.size,
-          ...(item.tags || [])
-        ].join(" ").toLowerCase().includes(q);
-
-        const matchManu = !filters.manufacturer || item.manufacturer === filters.manufacturer;
-        const matchBrand = !filters.brand || item.brand === filters.brand;
-        const matchExtra = !filters.extra || item.extra === filters.extra;
-        const matchCls = !filters.cls || item.cls === filters.cls;
-        return matchSearch && matchManu && matchBrand && matchExtra && matchCls;
-      });
-
-      if (filters.price === "asc") filtered = [...filtered].sort((a, b) => a.price - b.price);
-      if (filters.price === "desc") filtered = [...filtered].sort((a, b) => b.price - a.price);
-
-      const total = filtered.length;
-      const value = filtered.reduce((s, x) => s + (Number(x.price) || 0), 0);
-      const avg = total ? Math.round(value / total) : 0;
-
-      const filterControlsHtml = cat.filters.map((f) => {
-        if (f.type === "price") {
-          return `
-            <select class="filter-select" onchange="filters.price=this.value; render();">
-              <option value="">PRICE</option>
-              <option value="asc" ${filters.price === "asc" ? "selected" : ""}>Thấp → Cao</option>
-              <option value="desc" ${filters.price === "desc" ? "selected" : ""}>Cao → Thấp</option>
-            </select>
-          `;
-        }
-        const opts = [...new Set(allItems.map((x) => x[f.field]).filter(Boolean))].sort();
-        const curVal = filters[f.key] || "";
-        return `
-          <select class="filter-select" onchange="filters['${f.key}']=this.value; render();">
-            <option value="">${f.label}</option>
-            ${opts.map((o) => `<option value="${String(o).replace(/"/g, "&quot;")}" ${curVal === o ? "selected" : ""}>${o}</option>`).join("")}
-          </select>
-        `;
-      }).join("");
-
-      const colCount = cat.columns.length;
-      const headersHtml = cat.columns.map((c) => `<th>${c.label}</th>`).join("");
-
-      const rowsHtml = filtered.map((item, idx) => {
-        const cellsHtml = cat.columns.map((c) => {
-          if (c.key === "no") return `<td>${idx + 1}</td>`;
-          if (c.key === "name") return `<td><strong>${item.name}</strong></td>`;
-          if (c.key === "price") return `<td style="font-weight:800">${formatShortVND(item.price)}</td>`;
-          return `<td>${item[c.key] || "-"}</td>`;
-        }).join("");
-
-        const chipValues = (cat.subChips || [])
-          .map((k) => item[k])
-          .filter(Boolean);
-        const chips = chipValues.map((t) => `<span class="chip">${t}</span>`).join("");
-
-        const encodedImg = encodeURIComponent(item.image || "");
-        const encodedName = encodeURIComponent(item.name || "");
-        const encodedBrand = encodeURIComponent(item.brand || "");
-        const spanCols = Math.max(1, colCount - 2);
-
-        return `
-          <tr>${cellsHtml}</tr>
-          <tr class="sub-row">
-            <td></td>
-            <td colspan="${spanCols}">
-              <div class="tags">${chips}</div>
-            </td>
-            <td>
-              <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">image</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      return `
-        <div class="topbar">
-          <div class="tabs">
-            <button class="btn" type="button" onclick="navigate('home')">← HOME</button>
-            ${CATEGORIES.map((c) => `<button class="btn ${c.id === cat.id ? "btn-dark" : ""}" type="button" onclick="navigate('${c.id}')">${c.title}</button>`).join("")}
-          </div>
-          <div class="tabs">
-            <button class="btn" type="button" onclick="syncFromGoogleSheets()" ${isSyncing ? "disabled" : ""}>
-              ${isSyncing ? "Đang sync..." : "Sync Sheets"}
-            </button>
-          </div>
-        </div>
-
-        ${renderBanner(cat.id, cat.title)}
-
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">TOTAL</div><div class="stat-value">${total}</div></div>
-          <div class="stat-card"><div class="stat-label">VALUE</div><div class="stat-value">${formatShortVND(value)}</div></div>
-          <div class="stat-card"><div class="stat-label">AVERAGE</div><div class="stat-value">${formatShortVND(avg)}</div></div>
-        </div>
-
-        <div class="controls">
-          <input class="search-input" placeholder="Search..." value="${filters.search.replace(/"/g, "&quot;")}" oninput="filters.search=this.value; render();" />
-          ${filterControlsHtml}
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>${headersHtml}</tr>
-            </thead>
-            <tbody>
-              ${rowsHtml || `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:24px">Chưa có mô hình phù hợp.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-'''
-
-code = code[:s_idx] + new_render_category + code[e_idx:]
+assert old_banners in code, "old_banners not found"
+code = code.replace(old_banners, new_banners, 1)
 
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(code)
 
-print("Updated index.html successfully")
+print("Updated index.html successfully. Size:", len(code))
 
