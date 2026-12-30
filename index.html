@@ -500,11 +500,95 @@
     };
 
     const CATEGORIES = [
-      { id: "diecast", title: "DIECAST", extraLabel: "Year", showManufacturer: true },
-      { id: "pokemon", title: "POKÉMON", extraLabel: "Generation", showManufacturer: false },
-      { id: "digimon", title: "DIGIMON", extraLabel: "Year", showManufacturer: false },
-      { id: "mecha", title: "MECHA", extraLabel: "Movie", showManufacturer: false },
-      { id: "dinosaurs", title: "DINOSAURS", extraLabel: "Class", showManufacturer: false }
+      {
+        id: "diecast",
+        title: "DIECAST",
+        filters: [
+          { key: "manufacturer", label: "MANUFACTURER", field: "manufacturer" },
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "cls", label: "CLASS", field: "cls" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "manufacturer", label: "MANUFACTURER" },
+          { key: "name", label: "NAME" },
+          { key: "brand", label: "BRAND" },
+          { key: "cls", label: "CLASS" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: ["year", "series", "country"]
+      },
+      {
+        id: "pokemon",
+        title: "POKÉMON",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "generation", label: "GENERATION", field: "generation" },
+          { key: "cls", label: "TYPE", field: "cls" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "generation", label: "GENERATION" },
+          { key: "cls", label: "TYPE" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: ["year", "size", "country"]
+      },
+      {
+        id: "digimon",
+        title: "DIGIMON",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "year", label: "YEAR", field: "year" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "year", label: "YEAR" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: []
+      },
+      {
+        id: "mecha",
+        title: "MECHA",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "movie", label: "MOVIE", field: "movie" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "movie", label: "MOVIE" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: []
+      },
+      {
+        id: "dinosaurs",
+        title: "DINOSAURS",
+        filters: [
+          { key: "brand", label: "BRAND", field: "brand" },
+          { key: "cls", label: "CLASS", field: "cls" },
+          { key: "price", label: "PRICE", type: "price" }
+        ],
+        columns: [
+          { key: "no", label: "No" },
+          { key: "brand", label: "BRAND" },
+          { key: "name", label: "NAME" },
+          { key: "cls", label: "CLASS" },
+          { key: "price", label: "PRICE" }
+        ],
+        subChips: []
+      }
     ];
 
     let state = {
@@ -512,7 +596,7 @@
       items: loadCachedItems()
     };
 
-    let filters = { search: "", brand: "", extra: "", cls: "", price: "" };
+    let filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
     let isSyncing = false;
 
     function loadCachedItems() {
@@ -602,20 +686,26 @@
             const name = getCol(cols, "NAME") || getCol(cols, "POKEMON") || getCol(cols, "DIGIMON");
             if (!name) return null;
 
-            const tags = [
-              getCol(cols, "YEAR"),
-              getCol(cols, "SERIES"),
-              getCol(cols, "COUNTRY"),
-              getCol(cols, "SIZE")
-            ].filter(Boolean);
+            const year = getCol(cols, "YEAR");
+            const series = getCol(cols, "SERIES");
+            const country = getCol(cols, "COUNTRY");
+            const size = getCol(cols, "SIZE");
+            const generation = getCol(cols, "GENERATION");
+            const movie = getCol(cols, "MOVIE");
+            const manufacturer = getCol(cols, "MANUFACTURER");
+            const brand = getCol(cols, "BRAND");
+            const clsVal = getCol(cols, "CLASS") || getCol(cols, "TYPE");
+            const tags = [year, series, country, size].filter(Boolean);
 
             return {
               id: `${catId}_${i + 1}`,
               name,
-              manufacturer: getCol(cols, "MANUFACTURER"),
-              brand: getCol(cols, "BRAND"),
-              cls: getCol(cols, "CLASS") || getCol(cols, "TYPE"),
-              extra: getCol(cols, "YEAR") || getCol(cols, "GENERATION") || getCol(cols, "MOVIE") || getCol(cols, "CLASS"),
+              manufacturer,
+              brand,
+              generation,
+              year,
+              movie,
+              cls: clsVal,
               price: parsePriceVnd(getCol(cols, "PRICE")),
               tags,
               image: getCol(cols, "IMAGE")
@@ -657,7 +747,7 @@
 
     function navigate(route) {
       state.route = route;
-      filters = { search: "", brand: "", extra: "", cls: "", price: "" };
+      filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -724,17 +814,27 @@
 
     function renderCategory(cat) {
       const allItems = state.items[cat.id] || [];
-      const brands = [...new Set(allItems.map((x) => x.brand).filter(Boolean))].sort();
-      const extras = [...new Set(allItems.map((x) => x.extra).filter(Boolean))].sort();
-      const classes = [...new Set(allItems.map((x) => x.cls).filter(Boolean))].sort();
 
       let filtered = allItems.filter((item) => {
         const q = filters.search.toLowerCase();
-        const matchSearch = !q || [item.name, item.brand, item.manufacturer, item.cls, item.extra, ...(item.tags || [])].join(" ").toLowerCase().includes(q);
+        const matchSearch = !q || [
+          item.name,
+          item.brand,
+          item.manufacturer,
+          item.generation,
+          item.year,
+          item.movie,
+          item.cls,
+          ...(item.tags || [])
+        ].join(" ").toLowerCase().includes(q);
+
+        const matchManu = !filters.manufacturer || item.manufacturer === filters.manufacturer;
         const matchBrand = !filters.brand || item.brand === filters.brand;
-        const matchExtra = !filters.extra || item.extra === filters.extra;
+        const matchGen = !filters.generation || item.generation === filters.generation;
+        const matchYear = !filters.year || item.year === filters.year;
+        const matchMovie = !filters.movie || item.movie === filters.movie;
         const matchCls = !filters.cls || item.cls === filters.cls;
-        return matchSearch && matchBrand && matchExtra && matchCls;
+        return matchSearch && matchManu && matchBrand && matchGen && matchYear && matchMovie && matchCls;
       });
 
       if (filters.price === "asc") filtered = [...filtered].sort((a, b) => a.price - b.price);
@@ -744,27 +844,54 @@
       const value = filtered.reduce((s, x) => s + (Number(x.price) || 0), 0);
       const avg = total ? Math.round(value / total) : 0;
 
+      const filterControlsHtml = cat.filters.map((f) => {
+        if (f.type === "price") {
+          return `
+            <select class="filter-select" onchange="filters.price=this.value; render();">
+              <option value="">PRICE</option>
+              <option value="asc" ${filters.price === "asc" ? "selected" : ""}>Thấp → Cao</option>
+              <option value="desc" ${filters.price === "desc" ? "selected" : ""}>Cao → Thấp</option>
+            </select>
+          `;
+        }
+        const opts = [...new Set(allItems.map((x) => x[f.field]).filter(Boolean))].sort();
+        const curVal = filters[f.key] || "";
+        return `
+          <select class="filter-select" onchange="filters['${f.key}']=this.value; render();">
+            <option value="">${f.label}</option>
+            ${opts.map((o) => `<option value="${String(o).replace(/"/g, "&quot;")}" ${curVal === o ? "selected" : ""}>${o}</option>`).join("")}
+          </select>
+        `;
+      }).join("");
+
+      const colCount = cat.columns.length;
+      const headersHtml = cat.columns.map((c) => `<th>${c.label}</th>`).join("");
+
       const rowsHtml = filtered.map((item, idx) => {
-        const chips = (item.tags || []).map((t) => `<span class="chip">${t}</span>`).join("");
+        const cellsHtml = cat.columns.map((c) => {
+          if (c.key === "no") return `<td>${idx + 1}</td>`;
+          if (c.key === "name") return `<td><strong>${item.name}</strong></td>`;
+          if (c.key === "price") return `<td style="font-weight:800">${formatShortVND(item.price)}</td>`;
+          return `<td>${item[c.key] || "-"}</td>`;
+        }).join("");
+
+        const chips = (cat.subChips || [])
+          .map((k) => item[k])
+          .filter(Boolean)
+          .map((t) => `<span class="chip">${t}</span>`)
+          .join("");
+
         const encodedImg = encodeURIComponent(item.image || "");
         const encodedName = encodeURIComponent(item.name || "");
         const encodedBrand = encodeURIComponent(item.brand || "");
+        const spanCols = Math.max(1, colCount - 2);
+
         return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${item.brand || "-"}</td>
-            <td><strong>${item.name}</strong></td>
-            <td>${item.extra || "-"}</td>
-            <td>${item.cls || "-"}</td>
-            <td style="font-weight:800">${formatShortVND(item.price)}</td>
-          </tr>
+          <tr>${cellsHtml}</tr>
           <tr class="sub-row">
             <td></td>
-            <td colspan="4">
-              <div class="tags">
-                ${cat.showManufacturer && item.manufacturer ? `<span class="chip">${item.manufacturer}</span>` : ""}
-                ${chips}
-              </div>
+            <td colspan="${spanCols}">
+              <div class="tags">${chips}</div>
             </td>
             <td>
               <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">image</button>
@@ -796,39 +923,16 @@
 
         <div class="controls">
           <input class="search-input" placeholder="Search..." value="${filters.search.replace(/"/g, "&quot;")}" oninput="filters.search=this.value; render();" />
-          <select class="filter-select" onchange="filters.brand=this.value; render();">
-            <option value="">BRAND</option>
-            ${brands.map((b) => `<option value="${b.replace(/"/g, "&quot;")}" ${filters.brand === b ? "selected" : ""}>${b}</option>`).join("")}
-          </select>
-          <select class="filter-select" onchange="filters.extra=this.value; render();">
-            <option value="">${cat.extraLabel.toUpperCase()}</option>
-            ${extras.map((e) => `<option value="${e.replace(/"/g, "&quot;")}" ${filters.extra === e ? "selected" : ""}>${e}</option>`).join("")}
-          </select>
-          <select class="filter-select" onchange="filters.cls=this.value; render();">
-            <option value="">CLASS / TYPE</option>
-            ${classes.map((c) => `<option value="${c.replace(/"/g, "&quot;")}" ${filters.cls === c ? "selected" : ""}>${c}</option>`).join("")}
-          </select>
-          <select class="filter-select" onchange="filters.price=this.value; render();">
-            <option value="">PRICE</option>
-            <option value="asc" ${filters.price === "asc" ? "selected" : ""}>Thấp → Cao</option>
-            <option value="desc" ${filters.price === "desc" ? "selected" : ""}>Cao → Thấp</option>
-          </select>
+          ${filterControlsHtml}
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>No</th>
-                <th>BRAND</th>
-                <th>NAME</th>
-                <th>${cat.extraLabel.toUpperCase()}</th>
-                <th>CLASS / TYPE</th>
-                <th>PRICE</th>
-              </tr>
+              <tr>${headersHtml}</tr>
             </thead>
             <tbody>
-              ${rowsHtml || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Chưa có mô hình phù hợp.</td></tr>`}
+              ${rowsHtml || `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:24px">Chưa có mô hình phù hợp.</td></tr>`}
             </tbody>
           </table>
         </div>
