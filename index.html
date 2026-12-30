@@ -284,86 +284,103 @@
       cursor: pointer;
     }
 
-    /* Table */
-    .table-wrap {
+    /* Card Grid (Wireframe v3) */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
       margin-top: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .items-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .item-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid #555960;
       border-radius: var(--radius);
-      overflow-x: auto;
-      box-shadow: var(--shadow);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
-
-    th {
-      text-align: left;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
       padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      background: #fafbfd;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
     }
 
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid #edf0f5;
-      vertical-align: middle;
-      font-size: 14px;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .sub-row td {
-      padding-top: 0;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+    .item-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 13px;
+    }
+
+    .item-no {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .item-badge {
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .item-name {
+      margin: 8px 0 12px;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--text);
+      padding-bottom: 12px;
+      border-bottom: 1px solid #c9ced8;
+      word-break: break-word;
+    }
+
+    .item-rows {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .item-label {
       color: var(--muted);
     }
 
-    .tags {
-      display: inline-flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .chip {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--chip-bg);
+    .item-val {
       color: var(--text);
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .image-link {
-      appearance: none;
-      border: none;
-      background: none;
-      padding: 0;
-      font: inherit;
       font-weight: 600;
-      color: var(--text);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
     }
 
-    .image-link:hover {
-      color: #0b57d0;
+    .item-footer {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .item-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
     }
 
     /* Modal */
@@ -503,91 +520,80 @@
       {
         id: "diecast",
         title: "DIECAST",
+        badgeField: "manufacturer",
         filters: [
           { key: "manufacturer", label: "MANUFACTURER", field: "manufacturer" },
           { key: "brand", label: "BRAND", field: "brand" },
           { key: "cls", label: "CLASS", field: "cls" },
           { key: "price", label: "PRICE", type: "price" }
         ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "manufacturer", label: "MANUFACTURER" },
-          { key: "name", label: "NAME" },
-          { key: "brand", label: "BRAND" },
-          { key: "cls", label: "CLASS" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: ["year", "series", "country"]
+        cardFields: [
+          { label: "Brand", key: "brand" },
+          { label: "Series", key: "series" },
+          { label: "Year", key: "year" },
+          { label: "Class", key: "cls" },
+          { label: "Country", key: "country" }
+        ]
       },
       {
         id: "pokemon",
         title: "POKÉMON",
+        badgeField: "region",
         filters: [
           { key: "brand", label: "BRAND", field: "brand" },
           { key: "generation", label: "GENERATION", field: "generation" },
           { key: "cls", label: "TYPE", field: "cls" },
           { key: "price", label: "PRICE", type: "price" }
         ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "generation", label: "GENERATION" },
-          { key: "cls", label: "TYPE" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: ["year", "size", "country"]
+        cardFields: [
+          { label: "Brand", key: "brand" },
+          { label: "Generation", key: "generation" },
+          { label: "Year", key: "year" },
+          { label: "Type", key: "cls" },
+          { label: "Size", key: "size" }
+        ]
       },
       {
         id: "digimon",
         title: "DIGIMON",
+        badgeField: "",
         filters: [
           { key: "brand", label: "BRAND", field: "brand" },
           { key: "year", label: "YEAR", field: "year" },
           { key: "price", label: "PRICE", type: "price" }
         ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "year", label: "YEAR" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: []
+        cardFields: [
+          { label: "Brand", key: "brand" },
+          { label: "Year", key: "year" }
+        ]
       },
       {
         id: "mecha",
         title: "MECHA",
+        badgeField: "",
         filters: [
           { key: "brand", label: "BRAND", field: "brand" },
           { key: "movie", label: "MOVIE", field: "movie" },
           { key: "price", label: "PRICE", type: "price" }
         ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "movie", label: "MOVIE" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: []
+        cardFields: [
+          { label: "Brand", key: "brand" },
+          { label: "Series", key: "movie" }
+        ]
       },
       {
         id: "dinosaurs",
         title: "DINOSAURS",
+        badgeField: "",
         filters: [
           { key: "brand", label: "BRAND", field: "brand" },
           { key: "cls", label: "CLASS", field: "cls" },
           { key: "price", label: "PRICE", type: "price" }
         ],
-        columns: [
-          { key: "no", label: "No" },
-          { key: "brand", label: "BRAND" },
-          { key: "name", label: "NAME" },
-          { key: "cls", label: "CLASS" },
-          { key: "price", label: "PRICE" }
-        ],
-        subChips: []
+        cardFields: [
+          { label: "Brand", key: "brand" },
+          { label: "Class", key: "cls" }
+        ]
       }
     ];
 
@@ -596,7 +602,7 @@
       items: loadCachedItems()
     };
 
-    let filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
+    let filters = { search: "", brand: "", extra: "", cls: "", price: "" };
     let isSyncing = false;
 
     function loadCachedItems() {
@@ -689,6 +695,7 @@
             const year = getCol(cols, "YEAR");
             const series = getCol(cols, "SERIES");
             const country = getCol(cols, "COUNTRY");
+            const region = getCol(cols, "REGION");
             const size = getCol(cols, "SIZE");
             const generation = getCol(cols, "GENERATION");
             const movie = getCol(cols, "MOVIE");
@@ -702,9 +709,13 @@
               name,
               manufacturer,
               brand,
+              region,
               generation,
               year,
               movie,
+              series,
+              country,
+              size,
               cls: clsVal,
               price: parsePriceVnd(getCol(cols, "PRICE")),
               tags,
@@ -728,6 +739,11 @@
       render();
     }
 
+    function formatCardVND(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString("vi-VN") + "đ";
+    }
+
     function formatShortVND(val) {
       if (val >= 1000000) {
         const m = (val / 1000000).toFixed(1).replace(/\.0$/, "");
@@ -747,7 +763,7 @@
 
     function navigate(route) {
       state.route = route;
-      filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
+      filters = { search: "", brand: "", extra: "", cls: "", price: "" };
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -821,9 +837,13 @@
           item.name,
           item.brand,
           item.manufacturer,
+          item.region,
           item.generation,
           item.year,
           item.movie,
+          item.series,
+          item.country,
+          item.size,
           item.cls,
           ...(item.tags || [])
         ].join(" ").toLowerCase().includes(q);
@@ -864,39 +884,39 @@
         `;
       }).join("");
 
-      const colCount = cat.columns.length;
-      const headersHtml = cat.columns.map((c) => `<th>${c.label}</th>`).join("");
-
-      const rowsHtml = filtered.map((item, idx) => {
-        const cellsHtml = cat.columns.map((c) => {
-          if (c.key === "no") return `<td>${idx + 1}</td>`;
-          if (c.key === "name") return `<td><strong>${item.name}</strong></td>`;
-          if (c.key === "price") return `<td style="font-weight:800">${formatShortVND(item.price)}</td>`;
-          return `<td>${item[c.key] || "-"}</td>`;
+      const cardsHtml = filtered.map((item, idx) => {
+        const noStr = String(idx + 1).padStart(3, "0");
+        const badgeStr = cat.badgeField ? (item[cat.badgeField] || "") : "";
+        const rowsHtml = (cat.cardFields || []).map((cf) => {
+          const val = item[cf.key];
+          if (!val) return "";
+          return `
+            <div class="item-row">
+              <span class="item-label">${cf.label}</span>
+              <span class="item-val">${val}</span>
+            </div>
+          `;
         }).join("");
-
-        const chips = (cat.subChips || [])
-          .map((k) => item[k])
-          .filter(Boolean)
-          .map((t) => `<span class="chip">${t}</span>`)
-          .join("");
 
         const encodedImg = encodeURIComponent(item.image || "");
         const encodedName = encodeURIComponent(item.name || "");
         const encodedBrand = encodeURIComponent(item.brand || "");
-        const spanCols = Math.max(1, colCount - 2);
 
         return `
-          <tr>${cellsHtml}</tr>
-          <tr class="sub-row">
-            <td></td>
-            <td colspan="${spanCols}">
-              <div class="tags">${chips}</div>
-            </td>
-            <td>
-              <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">image</button>
-            </td>
-          </tr>
+          <article class="item-card">
+            <div>
+              <div class="item-top">
+                <span class="item-no">${noStr}</span>
+                <span class="item-badge">${badgeStr}</span>
+              </div>
+              <h3 class="item-name">${item.name}</h3>
+              <div class="item-rows">${rowsHtml}</div>
+            </div>
+            <div class="item-footer">
+              <span class="item-price">${formatCardVND(item.price)}</span>
+              <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">Image</button>
+            </div>
+          </article>
         `;
       }).join("");
 
@@ -926,15 +946,8 @@
           ${filterControlsHtml}
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>${headersHtml}</tr>
-            </thead>
-            <tbody>
-              ${rowsHtml || `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:24px">Chưa có mô hình phù hợp.</td></tr>`}
-            </tbody>
-          </table>
+        <div class="items-grid">
+          ${cardsHtml || `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">Chưa có mô hình phù hợp.</div>`}
         </div>
       `;
     }
