@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MY COLLECTION - LOI PHAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -15,13 +18,15 @@
       --search-bg: #dfdfe0;
       --banner: #8f9297;
       --accent: #111318;
+      --cat-accent: #111318;
+      --cat-soft: #eef1f5;
       --btn-hover: #eef1f5;
       --btn-dark-text: #ffffff;
       --btn-dark-hover: #282c36;
       --chip-bg: #f1f3f6;
       --modal-footer-bg: #fafbfd;
       --modal-img-bg: #f1f3f6;
-      --divider: #c9ced8;
+      --divider: #d9dde4;
       --radius: 12px;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
@@ -46,17 +51,37 @@
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
+    /* Màu nhấn nhẹ theo từng danh mục (Phương án 3) */
+    [data-cat="diecast"] { --cat-accent: #3b5b7c; --cat-soft: rgba(59, 91, 124, 0.12); }
+    [data-cat="pokemon"] { --cat-accent: #b48a20; --cat-soft: rgba(180, 138, 32, 0.14); }
+    [data-cat="digimon"] { --cat-accent: #c2653b; --cat-soft: rgba(194, 101, 59, 0.13); }
+    [data-cat="mecha"] { --cat-accent: #4361a8; --cat-soft: rgba(67, 97, 168, 0.12); }
+    [data-cat="dinosaurs"] { --cat-accent: #4e7a5b; --cat-soft: rgba(78, 122, 91, 0.13); }
+
+    [data-theme="dark"][data-cat="diecast"] { --cat-accent: #7fa6cc; --cat-soft: rgba(127, 166, 204, 0.16); }
+    [data-theme="dark"][data-cat="pokemon"] { --cat-accent: #e0be5a; --cat-soft: rgba(224, 190, 90, 0.16); }
+    [data-theme="dark"][data-cat="digimon"] { --cat-accent: #e68a60; --cat-soft: rgba(230, 138, 96, 0.16); }
+    [data-theme="dark"][data-cat="mecha"] { --cat-accent: #82a0e6; --cat-soft: rgba(130, 160, 230, 0.16); }
+    [data-theme="dark"][data-cat="dinosaurs"] { --cat-accent: #7eb58e; --cat-soft: rgba(126, 181, 142, 0.16); }
+
     * {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
       transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
     }
 
     .container {
@@ -114,7 +139,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
 
     .btn:hover {
@@ -131,13 +156,18 @@
     }
 
     .btn-dark {
-      background: var(--accent);
-      color: var(--btn-dark-text);
-      border-color: var(--accent);
+      background: var(--cat-accent);
+      color: #ffffff;
+      border-color: var(--cat-accent);
+    }
+
+    [data-theme="dark"] .btn-dark {
+      color: #111318;
     }
 
     .btn-dark:hover {
-      background: var(--btn-dark-hover);
+      opacity: 0.9;
+      background: var(--cat-accent);
     }
 
     /* Top bar */
@@ -190,7 +220,7 @@
 
     .cat-card:hover {
       transform: translateY(-2px);
-      border-color: #9aa2b1;
+      border-color: var(--cat-accent, #9aa2b1);
     }
 
     .cat-thumb {
@@ -211,6 +241,7 @@
       font-size: 17px;
       font-weight: 800;
       letter-spacing: 0.03em;
+      color: var(--cat-accent, var(--text));
     }
 
     .cat-meta {
@@ -226,6 +257,7 @@
       color: var(--text);
       text-align: right;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .wishlist-bar {
@@ -260,24 +292,27 @@
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--card-border);
+      border-top: 3px solid var(--cat-accent);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px 16px;
       text-align: center;
       box-shadow: var(--shadow);
     }
 
     .stat-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--muted);
       text-transform: uppercase;
     }
 
     .stat-value {
       margin-top: 4px;
-      font-size: 24px;
-      font-weight: 900;
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
     }
 
     /* Controls */
@@ -306,7 +341,7 @@
     }
 
     .search-input:focus {
-      border-color: var(--accent);
+      border-color: var(--cat-accent);
     }
 
     .filter-select {
@@ -321,12 +356,18 @@
       cursor: pointer;
     }
 
-    /* Card Grid (Wireframe v3) */
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--cat-accent);
+    }
+
+    /* Card Grid - Accordion thu gọn mặc định */
     .items-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
       margin-top: 16px;
+      align-items: start;
     }
 
     @media (max-width: 960px) {
@@ -347,10 +388,21 @@
       border-radius: var(--radius);
       padding: 14px 16px;
       box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 250px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .item-card:hover {
+      border-color: var(--cat-accent);
+    }
+
+    .item-card.expanded {
+      border-color: var(--cat-accent);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .item-header {
+      cursor: pointer;
+      user-select: none;
     }
 
     .item-top {
@@ -358,12 +410,13 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .item-no {
       font-weight: 800;
-      color: var(--text);
+      color: var(--cat-accent);
+      font-variant-numeric: tabular-nums;
     }
 
     .item-badge {
@@ -372,27 +425,65 @@
       text-align: right;
     }
 
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
     .item-name {
-      margin: 8px 0 12px;
-      font-size: 20px;
-      font-weight: 900;
-      line-height: 1.2;
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
       color: var(--text);
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--divider);
       word-break: break-word;
+    }
+
+    .toggle-btn {
+      flex: 0 0 auto;
+      appearance: none;
+      border: none;
+      background: var(--cat-soft);
+      color: var(--cat-accent);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.15s ease;
+      padding: 0;
+    }
+
+    .item-card.expanded .toggle-btn {
+      transform: rotate(180deg);
+    }
+
+    .item-details {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .item-card.expanded .item-details {
+      display: block;
     }
 
     .item-rows {
       display: grid;
-      gap: 4px;
+      gap: 5px;
       margin-bottom: 14px;
       font-size: 12.5px;
     }
 
     .item-row {
       display: grid;
-      grid-template-columns: 82px 1fr;
+      grid-template-columns: 88px 1fr;
       gap: 8px;
       align-items: baseline;
     }
@@ -408,16 +499,35 @@
 
     .item-footer {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 6px;
+      padding-top: 4px;
     }
 
     .item-price {
-      font-size: 16px;
-      font-weight: 900;
+      font-size: 15px;
+      font-weight: 800;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .image-link {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .image-link:hover {
+      border-color: var(--cat-accent);
+      color: var(--cat-accent);
     }
 
     /* Modal */
@@ -657,8 +767,21 @@
       items: loadCachedItems()
     };
 
-    let filters = { search: "", brand: "", extra: "", cls: "", price: "" };
+    let filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
+    let expandedIds = new Set();
     let isSyncing = false;
+
+    function toggleCard(id) {
+      if (expandedIds.has(id)) {
+        expandedIds.delete(id);
+      } else {
+        expandedIds.add(id);
+      }
+      const card = document.querySelector(`[data-card-id="${id}"]`);
+      if (card) {
+        card.classList.toggle("expanded", expandedIds.has(id));
+      }
+    }
 
     function loadCachedItems() {
       const empty = { diecast: [], pokemon: [], digimon: [], mecha: [], dinosaurs: [] };
@@ -715,30 +838,25 @@
       const s = String(raw || "").trim();
       if (!s) return 0;
 
-      // Dạng "2.500k" / "1.500k" / "55k"
       if (/k$/i.test(s)) {
         const num = parseFloat(s.replace(/k$/i, "").replace(",", "."));
         return Number.isFinite(num) ? Math.round(num * 1000) : 0;
       }
 
-      // Dạng VN: dấu chấm là phân cách nghìn (2.500.000, 240.000, 30.500)
       if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
         const num = parseFloat(s.replace(/\./g, "").replace(",", "."));
         return Number.isFinite(num) ? Math.round(num) : 0;
       }
 
-      // Dạng US: dấu phẩy là phân cách nghìn (2,500,000)
       if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
         const num = parseFloat(s.replace(/,/g, ""));
         return Number.isFinite(num) ? Math.round(num) : 0;
       }
 
-      // Số thuần túy không dấu phân cách
       const digitsOnly = s.replace(/[^0-9]/g, "");
       const num = parseInt(digitsOnly, 10);
       if (!Number.isFinite(num)) return 0;
 
-      // Nếu sheet nhập dạng rút gọn (vd: 2500 -> 2.500.000đ) thì giữ tương thích, còn >= 10000 thì là VNĐ đầy đủ
       return num < 10000 ? num * 1000 : num;
     }
 
@@ -840,7 +958,8 @@
 
     function navigate(route) {
       state.route = route;
-      filters = { search: "", brand: "", extra: "", cls: "", price: "" };
+      filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
+      expandedIds.clear();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -874,7 +993,7 @@
         const thumb = BANNERS[cat.id];
         const thumbStyle = thumb ? `style="background-image:url('${thumb.replace(/'/g, "%27")}')"` : "";
         return `
-          <div class="cat-card" onclick="navigate('${cat.id}')">
+          <div class="cat-card" data-cat="${cat.id}" onclick="navigate('${cat.id}')">
             <div class="cat-thumb" ${thumbStyle}></div>
             <div class="cat-body">
               <h2 class="cat-name">${cat.title}</h2>
@@ -964,9 +1083,12 @@
         `;
       }).join("");
 
+      const chevronSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
       const cardsHtml = filtered.map((item, idx) => {
         const noStr = String(idx + 1).padStart(3, "0");
         const badgeStr = cat.badgeField ? (item[cat.badgeField] || "") : "";
+        const isExpanded = expandedIds.has(item.id);
         const rowsHtml = (cat.cardFields || []).map((cf) => {
           const val = item[cf.key];
           if (!val) return "";
@@ -983,18 +1105,23 @@
         const encodedBrand = encodeURIComponent(item.brand || "");
 
         return `
-          <article class="item-card">
-            <div>
+          <article class="item-card ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
+            <div class="item-header" onclick="toggleCard('${item.id}')">
               <div class="item-top">
                 <span class="item-no">${noStr}</span>
                 <span class="item-badge">${badgeStr}</span>
               </div>
-              <h3 class="item-name">${item.name}</h3>
-              <div class="item-rows">${rowsHtml}</div>
+              <div class="item-title-row">
+                <h3 class="item-name">${item.name}</h3>
+                <button class="toggle-btn" type="button" aria-label="Xem chi tiết">${chevronSvg}</button>
+              </div>
             </div>
-            <div class="item-footer">
-              <span class="item-price">${formatCardVND(item.price)}</span>
-              <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">Image</button>
+            <div class="item-details">
+              <div class="item-rows">${rowsHtml}</div>
+              <div class="item-footer">
+                <span class="item-price">${formatCardVND(item.price)}</span>
+                <button class="image-link" type="button" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">Image</button>
+              </div>
             </div>
           </article>
         `;
@@ -1038,9 +1165,11 @@
     function render() {
       const app = document.getElementById("app");
       if (state.route === "home") {
+        document.documentElement.removeAttribute("data-cat");
         app.innerHTML = renderHome();
       } else {
         const cat = CATEGORIES.find((c) => c.id === state.route) || CATEGORIES[0];
+        document.documentElement.setAttribute("data-cat", cat.id);
         app.innerHTML = renderCategory(cat);
       }
     }
