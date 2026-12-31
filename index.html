@@ -151,8 +151,8 @@
     }
 
     .btn:disabled {
-      opacity: 0.6;
-      cursor: wait;
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-dark {
@@ -386,7 +386,7 @@
       background: var(--surface);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 12px 14px 14px;
       box-shadow: var(--shadow);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -398,6 +398,23 @@
     .item-card.expanded {
       border-color: var(--cat-accent);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .item-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--modal-img-bg);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .item-header {
@@ -430,12 +447,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .item-name {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       line-height: 1.25;
       color: var(--text);
@@ -528,6 +545,25 @@
     .image-link:hover {
       border-color: var(--cat-accent);
       color: var(--cat-accent);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .page-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 110px;
+      text-align: center;
     }
 
     /* Modal */
@@ -645,6 +681,7 @@
     const READ_ONLY = true;
     const THEME_KEY = "LOI_PHAM_THEME";
     const STORAGE_KEY = "LOI_PHAM_COLLECTION_V3";
+    const PAGE_SIZE = 32;
 
     function getTheme() {
       return localStorage.getItem(THEME_KEY) || "light";
@@ -768,19 +805,30 @@
     };
 
     let filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
-    let expandedIds = new Set();
+    let activeCardId = null;
+    let currentPage = 1;
     let isSyncing = false;
 
     function toggleCard(id) {
-      if (expandedIds.has(id)) {
-        expandedIds.delete(id);
-      } else {
-        expandedIds.add(id);
+      const prevId = activeCardId;
+      activeCardId = prevId === id ? null : id;
+
+      if (prevId && prevId !== activeCardId) {
+        const prevCard = document.querySelector(`[data-card-id="${prevId}"]`);
+        if (prevCard) prevCard.classList.remove("expanded");
       }
-      const card = document.querySelector(`[data-card-id="${id}"]`);
-      if (card) {
-        card.classList.toggle("expanded", expandedIds.has(id));
+
+      const curCard = document.querySelector(`[data-card-id="${id}"]`);
+      if (curCard) {
+        curCard.classList.toggle("expanded", activeCardId === id);
       }
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      activeCardId = null;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function loadCachedItems() {
@@ -952,14 +1000,15 @@
 
     function placeholderSvg(title) {
       const safe = String(title || "Mô hình").replace(/[<>&]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e5e8ee"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#555c69">Chưa có ảnh: ${safe}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="375" viewBox="0 0 600 375"><rect width="600" height="375" fill="#e5e8ee"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#555c69">Chưa có ảnh: ${safe}</text></svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
     function navigate(route) {
       state.route = route;
       filters = { search: "", manufacturer: "", brand: "", generation: "", year: "", movie: "", cls: "", price: "" };
-      expandedIds.clear();
+      activeCardId = null;
+      currentPage = 1;
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1063,10 +1112,15 @@
       const value = filtered.reduce((s, x) => s + (Number(x.price) || 0), 0);
       const avg = total ? Math.round(value / total) : 0;
 
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
       const filterControlsHtml = cat.filters.map((f) => {
         if (f.type === "price") {
           return `
-            <select class="filter-select" onchange="filters.price=this.value; render();">
+            <select class="filter-select" onchange="filters.price=this.value; currentPage=1; activeCardId=null; render();">
               <option value="">PRICE</option>
               <option value="asc" ${filters.price === "asc" ? "selected" : ""}>Thấp → Cao</option>
               <option value="desc" ${filters.price === "desc" ? "selected" : ""}>Cao → Thấp</option>
@@ -1076,7 +1130,7 @@
         const opts = [...new Set(allItems.map((x) => x[f.field]).filter(Boolean))].sort();
         const curVal = filters[f.key] || "";
         return `
-          <select class="filter-select" onchange="filters['${f.key}']=this.value; render();">
+          <select class="filter-select" onchange="filters['${f.key}']=this.value; currentPage=1; activeCardId=null; render();">
             <option value="">${f.label}</option>
             ${opts.map((o) => `<option value="${String(o).replace(/"/g, "&quot;")}" ${curVal === o ? "selected" : ""}>${o}</option>`).join("")}
           </select>
@@ -1085,10 +1139,10 @@
 
       const chevronSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
 
-      const cardsHtml = filtered.map((item, idx) => {
-        const noStr = String(idx + 1).padStart(3, "0");
+      const cardsHtml = pageItems.map((item, idx) => {
+        const noStr = String(startIdx + idx + 1).padStart(3, "0");
         const badgeStr = cat.badgeField ? (item[cat.badgeField] || "") : "";
-        const isExpanded = expandedIds.has(item.id);
+        const isExpanded = activeCardId === item.id;
         const rowsHtml = (cat.cardFields || []).map((cf) => {
           const val = item[cf.key];
           if (!val) return "";
@@ -1103,9 +1157,15 @@
         const encodedImg = encodeURIComponent(item.image || "");
         const encodedName = encodeURIComponent(item.name || "");
         const encodedBrand = encodeURIComponent(item.brand || "");
+        const fallbackImg = placeholderSvg(item.name);
+        const thumbSrc = item.image || fallbackImg;
+        const safeAlt = String(item.name || "").replace(/"/g, "&quot;");
 
         return `
           <article class="item-card ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
+            <div class="item-thumb" onclick="openImageModal(decodeURIComponent('${encodedName}'), decodeURIComponent('${encodedBrand}'), decodeURIComponent('${encodedImg}'))">
+              <img src="${thumbSrc}" alt="${safeAlt}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+            </div>
             <div class="item-header" onclick="toggleCard('${item.id}')">
               <div class="item-top">
                 <span class="item-no">${noStr}</span>
@@ -1126,6 +1186,14 @@
           </article>
         `;
       }).join("");
+
+      const paginationHtml = totalPages > 1 ? `
+        <div class="pagination">
+          <button class="btn" type="button" onclick="goToPage(${currentPage - 1})" ${currentPage <= 1 ? "disabled" : ""}>← Trước</button>
+          <span class="page-info">Trang ${currentPage} / ${totalPages}</span>
+          <button class="btn" type="button" onclick="goToPage(${currentPage + 1})" ${currentPage >= totalPages ? "disabled" : ""}>Sau →</button>
+        </div>
+      ` : "";
 
       return `
         <div class="topbar">
@@ -1152,13 +1220,15 @@
         </div>
 
         <div class="controls">
-          <input class="search-input" placeholder="Search..." value="${filters.search.replace(/"/g, "&quot;")}" oninput="filters.search=this.value; render();" />
+          <input class="search-input" placeholder="Search..." value="${filters.search.replace(/"/g, "&quot;")}" oninput="filters.search=this.value; currentPage=1; activeCardId=null; render();" />
           ${filterControlsHtml}
         </div>
 
         <div class="items-grid">
           ${cardsHtml || `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">Chưa có mô hình phù hợp.</div>`}
         </div>
+
+        ${paginationHtml}
       `;
     }
 
